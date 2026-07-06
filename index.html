@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minicimex Tech — Learn to build. Build to teach.</title>
+<style>
+  :root{
+    --bg: #12110F;
+    --bg-soft: #1B1917;
+    --ink: #F2EFE9;
+    --ink-dim: #A9A39A;
+    --accent: #E8A33D;
+    --accent-dim: #7A5A22;
+    --line: #2C2A26;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  /* ---------- Nav ---------- */
+  header{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 6vw;
+    background:rgba(18,17,15,0.85);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+
+  .logo{
+    font-family:var(--mono);
+    font-size:15px;
+    letter-spacing:0.5px;
+  }
+  .logo span{ color:var(--accent); }
+
+  nav ul{
+    list-style:none;
+    display:flex;
+    gap:32px;
+  }
+  nav a{
+    font-size:14px;
+    color:var(--ink-dim);
+    transition:color 0.2s ease;
+  }
+  nav a:hover, nav a:focus-visible{ color:var(--ink); }
+
+  .nav-cta{
+    border:1px solid var(--accent-dim);
+    padding:8px 16px;
+    border-radius:2px;
+    font-size:13px;
+    color:var(--accent);
+  }
+  .nav-cta:hover{ background:var(--accent); color:var(--bg); }
+
+  .menu-toggle{ display:none; background:none; border:none; color:var(--ink); font-size:22px; cursor:pointer; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:0 6vw;
+    position:relative;
+  }
+
+  .hero-eyebrow{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--accent);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:20px;
+    opacity:0;
+    animation:fadeUp 0.8s ease forwards;
+  }
+
+  .hero h1{
+    font-size:clamp(40px, 7vw, 84px);
+    font-weight:700;
+    line-height:1.05;
+    max-width:16ch;
+    opacity:0;
+    animation:fadeUp 0.8s ease 0.15s forwards;
+  }
+
+  .hero-line{
+    display:block;
+    overflow:hidden;
+  }
+
+  .hero h1 .accent{ color:var(--accent); font-style:italic; font-weight:400; }
+
+  .hero p{
+    margin-top:28px;
+    max-width:52ch;
+    font-size:18px;
+    color:var(--ink-dim);
+    opacity:0;
+    animation:fadeUp 0.8s ease 0.3s forwards;
+  }
+
+  .hero-actions{
+    margin-top:40px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    opacity:0;
+    animation:fadeUp 0.8s ease 0.45s forwards;
+  }
+
+  .btn-primary{
+    background:var(--accent);
+    color:var(--bg);
+    padding:14px 28px;
+    border-radius:2px;
+    font-weight:600;
+    font-size:15px;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 8px 24px rgba(232,163,61,0.25); }
+
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:14px 28px;
+    border-radius:2px;
+    font-size:15px;
+    transition:border-color 0.2s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--ink-dim); }
+
+  .hero-terminal{
+    position:absolute;
+    right:6vw;
+    top:50%;
+    transform:translateY(-50%);
+    width:380px;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:6px;
+    font-family:var(--mono);
+    font-size:13px;
+    overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+    opacity:0;
+    animation:fadeUp 0.8s ease 0.6s forwards;
+  }
+  .terminal-bar{
+    display:flex;
+    gap:6px;
+    padding:10px 14px;
+    background:#211F1B;
+    border-bottom:1px solid var(--line);
+  }
+  .terminal-bar span{ width:10px; height:10px; border-radius:50%; background:#3d3a35; }
+  .terminal-body{ padding:20px; color:var(--ink-dim); }
+  .terminal-body .prompt{ color:var(--accent); }
+  .terminal-body .out{ color:var(--ink); }
+  .cursor{
+    display:inline-block;
+    width:8px; height:14px;
+    background:var(--accent);
+    animation:blink 1s step-end infinite;
+    vertical-align:middle;
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(16px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---------- Sections shared ---------- */
+  section{ padding:120px 6vw; }
+  .section-label{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--accent);
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:16px;
+  }
+  .section-title{
+    font-size:clamp(28px, 4vw, 42px);
+    font-weight:700;
+    max-width:20ch;
+    margin-bottom:60px;
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(24px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+
+  /* ---------- Tracks ---------- */
+  .tracks{ background:var(--bg-soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .track-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .track-card{
+    background:var(--bg-soft);
+    padding:36px 32px;
+    transition:background 0.25s ease;
+  }
+  .track-card:hover{ background:#221F1B; }
+  .track-num{ font-family:var(--mono); color:var(--ink-dim); font-size:13px; margin-bottom:24px; }
+  .track-card h3{ font-size:22px; margin-bottom:12px; }
+  .track-card p{ color:var(--ink-dim); font-size:15px; }
+
+  /* ---------- Stats ---------- */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:40px;
+  }
+  .stat-num{
+    font-size:clamp(32px, 4vw, 48px);
+    font-weight:700;
+    color:var(--accent);
+    font-family:var(--mono);
+  }
+  .stat-label{ color:var(--ink-dim); font-size:14px; margin-top:8px; }
+
+  /* ---------- Testimonial ---------- */
+  .testimonial{
+    background:var(--bg-soft);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    text-align:center;
+  }
+  .quote{
+    font-size:clamp(22px, 3vw, 32px);
+    max-width:32ch;
+    margin:0 auto 24px;
+    font-style:italic;
+  }
+  .quote-author{ color:var(--ink-dim); font-family:var(--mono); font-size:14px; }
+
+  /* ---------- CTA ---------- */
+  .cta-section{ text-align:center; }
+  .cta-section h2{
+    font-size:clamp(30px, 5vw, 52px);
+    max-width:18ch;
+    margin:0 auto 32px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer{
+    padding:40px 6vw;
+    border-top:1px solid var(--line);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:16px;
+    font-size:13px;
+    color:var(--ink-dim);
+    font-family:var(--mono);
+  }
+  footer a:hover{ color:var(--accent); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px){
+    .hero-terminal{ display:none; }
+    .track-grid{ grid-template-columns:1fr; }
+    .stats{ grid-template-columns:repeat(2, 1fr); }
+    nav ul{ display:none; }
+    .menu-toggle{ display:block; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+
+  :focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">minicimex<span>.</span>tech</div>
+  <nav>
+    <ul>
+      <li><a href="#tracks">Tracks</a></li>
+      <li><a href="#stats">Results</a></li>
+      <li><a href="#testimonial">Stories</a></li>
+    </ul>
+  </nav>
+  <a href="#cta" class="nav-cta">Book a session</a>
+  <button class="menu-toggle" aria-label="Menu">☰</button>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">Minicimex Tech · Varanasi</div>
+  <h1>
+    <span class="hero-line">Learn to build.</span>
+    <span class="hero-line"><span class="accent">Build</span> to teach.</span>
+  </h1>
+  <p>Hands-on training in Python, full-stack development, and applied AI — taught by people who ship real products, not just slides.</p>
+  <div class="hero-actions">
+    <a href="#cta" class="btn-primary">Start learning</a>
+    <a href="#tracks" class="btn-ghost">See the tracks</a>
+  </div>
+
+  <div class="hero-terminal">
+    <div class="terminal-bar"><span></span><span></span><span></span></div>
+    <div class="terminal-body">
+      <div><span class="prompt">$</span> minicimex --enroll</div>
+      <div class="out">✓ Python fundamentals</div>
+      <div class="out">✓ Full-stack (MERN)</div>
+      <div class="out">✓ Applied AI workshop</div>
+      <div><span class="prompt">$</span> <span class="cursor"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="tracks" id="tracks">
+  <div class="section-label">What you can learn</div>
+  <h2 class="section-title reveal">Three tracks. One classroom philosophy: understand it, then build it.</h2>
+  <div class="track-grid">
+    <div class="track-card reveal">
+      <div class="track-num">01</div>
+      <h3>Python & Data</h3>
+      <p>From syntax to real problem-solving — lists, control flow, and the habits that make code readable.</p>
+    </div>
+    <div class="track-card reveal">
+      <div class="track-num">02</div>
+      <h3>Full-Stack (MERN)</h3>
+      <p>MongoDB, Express, React, Node — enough to ship an actual product, not just a to-do app.</p>
+    </div>
+    <div class="track-card reveal">
+      <div class="track-num">03</div>
+      <h3>Applied AI Workshops</h3>
+      <p>Prompt engineering and AI tooling for classrooms and teams, run as a live faculty program.</p>
+    </div>
+  </div>
+</section>
+
+<section id="stats">
+  <div class="section-label">Track record</div>
+  <h2 class="section-title reveal">Eight years in the classroom, now in code.</h2>
+  <div class="stats">
+    <div class="reveal"><div class="stat-num">8+</div><div class="stat-label">Years teaching</div></div>
+    <div class="reveal"><div class="stat-num">4</div><div class="stat-label">Partner colleges</div></div>
+    <div class="reveal"><div class="stat-num">100s</div><div class="stat-label">Students trained</div></div>
+    <div class="reveal"><div class="stat-num">2</div><div class="stat-label">Live content brands</div></div>
+  </div>
+</section>
+
+<section class="testimonial" id="testimonial">
+  <p class="quote reveal">"The difference wasn't the syllabus — it was that every concept came with something I could actually run."</p>
+  <p class="quote-author reveal">— a student, faculty training program</p>
+</section>
+
+<section class="cta-section" id="cta">
+  <div class="section-label" style="justify-content:center; display:flex;">Get started</div>
+  <h2 class="reveal">Ready to build something real?</h2>
+  <a href="#" class="btn-primary reveal">Book a free intro call</a>
+</section>
+
+<footer>
+  <div>© 2026 Minicimex Tech OPC Private Limited</div>
+  <div>Varanasi, India</div>
+  <div><a href="#tracks">Tracks</a></div>
+</footer>
+
+<script>
+  // Reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Simple mobile menu toggle (expands nav links into a stacked list)
+  const menuToggle = document.querySelector('.menu-toggle');
+  const navUl = document.querySelector('nav ul');
+  menuToggle.addEventListener('click', () => {
+    const isOpen = navUl.style.display === 'flex';
+    navUl.style.display = isOpen ? 'none' : 'flex';
+    navUl.style.flexDirection = 'column';
+    navUl.style.position = 'absolute';
+    navUl.style.top = '64px';
+    navUl.style.right = '6vw';
+    navUl.style.background = 'var(--bg-soft)';
+    navUl.style.border = '1px solid var(--line)';
+    navUl.style.padding = '16px 24px';
+    navUl.style.gap = '16px';
+  });
+</script>
+
+</body>
+</html>
